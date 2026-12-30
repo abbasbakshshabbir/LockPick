@@ -4,31 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lock Pick</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap">
 <style>
-:root{--bg:#15171b;--case:#242830;--key:#313641;--screen:#0f1a17;--text:#d7dae0;--dim:#8b919c;--accent:#8fc1a9;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:14px;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif;text-align:center}
-main{width:100%;max-width:330px;background:var(--case);border:1px solid var(--key);border-radius:32px;padding:18px}
-header{background:var(--screen);border-radius:16px;padding:14px;color:var(--accent);font-family:ui-monospace,monospace}
-h1{margin:0;font-size:22px;letter-spacing:.3em;padding-left:.3em}
-header div{font-size:13px;color:var(--dim)}
-button{width:100%;font:inherit;font-weight:600;padding:15px;margin:5px 0;border:0;border-radius:14px;background:var(--key);color:var(--text);cursor:pointer}
-button.go{background:var(--accent);color:var(--screen)}
-button.quiet{background:none;color:var(--dim);padding:8px}
-input{width:100%;font:inherit;font-size:20px;text-align:center;padding:14px;margin:5px 0;border:0;border-radius:14px;background:var(--screen);color:var(--accent)}
+:root{--bg:#0d0f1f;--case:#171a33;--key:#272c52;--edge:#12142a;--screen:#090b17;--text:#eef0ff;--dim:#989dc4;--accent:#5ff2c0;--hot:#8b7bff;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:14px 14px 64px;background:radial-gradient(circle at 50% 0,#27205a,transparent 60%),linear-gradient(#ffffff08 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,#ffffff08 1px,transparent 1px) 0 0/28px 28px,var(--bg);color:var(--text);font:500 16px/1.4 "Chakra Petch",system-ui,sans-serif;text-align:center}
+main{width:100%;max-width:340px;padding:16px;border-radius:30px;border:2px solid transparent;background:linear-gradient(var(--case),var(--case)) padding-box,linear-gradient(160deg,var(--accent),var(--hot) 55%,#2b2f57) border-box;box-shadow:0 0 40px #8b7bff33}
+header{padding:16px;border-radius:18px;background:var(--screen);box-shadow:inset 0 0 24px #5ff2c01f}
+h1{margin:0;font-size:30px;letter-spacing:.2em;padding-left:.2em;color:var(--accent);text-shadow:0 0 14px #5ff2c099}
+header div{font-size:12px;color:var(--hot);animation:blink 2.4s ease-in-out infinite}
+#app{animation:rise .25s ease-out}
+button{width:100%;font:700 17px "Chakra Petch",system-ui,sans-serif;padding:14px;margin:5px 0;border:0;border-radius:14px;background:var(--key);color:var(--text);box-shadow:0 5px 0 var(--edge);cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}
+button.go{background:linear-gradient(90deg,var(--accent),#7fd8ff);color:#06231b;box-shadow:0 5px 0 #1f7f66}
+button.quiet{background:none;box-shadow:none;color:var(--dim);padding:8px;font-size:15px}
 button:focus-visible{outline:2px solid var(--accent)}
-.display{font:34px/1.7 ui-monospace,monospace;letter-spacing:.4em;padding-left:.4em;background:var(--screen);color:var(--accent);border-radius:14px}
-.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.keys button{margin:0;padding:12px 0;font-size:20px}
-.sheet{display:grid;grid-template-columns:1fr 1fr;margin-top:10px;padding:8px 0;background:var(--screen);border-radius:14px;font-family:ui-monospace,monospace}
-.sheet div+div{border-left:1px solid var(--key)}
-.sheet p{margin:2px 0}
-.sheet b{color:var(--accent)}
-body{padding-bottom:64px}
+#app[data-view=home] button:not(.quiet),#app[data-view=level] button:not(.quiet){display:flex;align-items:center;gap:12px;text-align:left;margin:9px 0}
+#app[data-view=home] button:not(.quiet)::before{font-size:22px;width:28px;text-align:center}
+#app[data-view=home] button:nth-of-type(1)::before{content:"⚡"}
+#app[data-view=home] button:nth-of-type(2)::before{content:"🔑"}
+#app[data-view=home] button:nth-of-type(3)::before{content:"🎯"}
+#app[data-view=home] button:nth-of-type(4)::before{content:"🤖"}
+#app[data-view=level] button:not(.quiet){border-left:8px solid var(--accent)}
+#app[data-view=level] button:nth-of-type(2){border-color:#ffd166}
+#app[data-view=level] button:nth-of-type(3){border-color:#ff9f5a}
+#app[data-view=level] button:nth-of-type(4){border-color:#ff5d8f}
+input{width:100%;font:700 20px "Chakra Petch",system-ui,sans-serif;text-align:center;padding:14px;margin:5px 0 12px;border:2px solid var(--key);border-radius:14px;background:var(--screen);color:var(--accent)}
+.display{display:flex;justify-content:center;gap:7px}
+.display span{width:40px;height:52px;border-radius:10px;background:var(--screen);border:2px solid var(--key);font-size:28px;line-height:48px;color:var(--accent)}
+.display span.on{border-color:var(--accent);box-shadow:0 0 12px #5ff2c066;animation:pop .15s}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.keys button{margin:0;padding:11px 0;font-size:21px}
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.sheet div.col{background:var(--screen);border-radius:14px;padding:8px 4px}
+.sheet b{display:block;color:var(--hot);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet p{margin:8px 0 0;font-size:17px;letter-spacing:.2em}
+.sheet i{display:inline-block;width:8px;height:8px;margin:0 2px;border-radius:50%;background:var(--key)}
+.sheet i.hit{background:var(--accent);box-shadow:0 0 7px var(--accent)}
+.confetti{position:fixed;top:-10px;width:8px;height:14px;pointer-events:none;animation:fall 2.2s ease-in forwards}
 footer{position:fixed;left:8px;bottom:18px;padding:7px 14px;border:1px solid var(--key);border-radius:99px;background:var(--case);color:var(--dim);font-size:13px}
+@keyframes blink{50%{opacity:.35}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes pop{50%{transform:scale(1.12)}}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.confetti{display:none}}
+.hud{margin:0 0 10px;padding:12px;border-radius:16px;background:linear-gradient(135deg,#2a2368,#171a33);border:1px solid var(--hot);text-align:left}
+.hud div{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.gold{color:#ffd166;text-shadow:0 0 10px #ffd16688}
+.bar{height:8px;margin:8px 0 4px;border-radius:9px;background:var(--screen);overflow:hidden}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#ff5d8f)}
+.hud small{color:var(--dim)}
+.reward{margin:8px 0;font-size:24px;font-weight:700;animation:pop .6s 2}
+.log{margin-top:10px;background:var(--screen);border-radius:14px;padding:6px 12px;font-size:14px}
+.log p{display:flex;justify-content:space-between;gap:8px;margin:6px 0}
+h1{background:linear-gradient(100deg,var(--accent) 30%,#fff 45%,var(--hot) 65%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+#app[data-view=home] button:nth-of-type(5)::before{content:"🏆"}
+body.classic{--bg:#15171b;--case:#242830;--key:#313641;--edge:transparent;--screen:#0f1a17;--text:#d7dae0;--dim:#8b919c;--accent:#8fc1a9;--hot:#8fc1a9;background:var(--bg);font-family:system-ui,sans-serif}
+.classic main{background:var(--case);box-shadow:none}
+.classic button,.classic input,.classic button.go{font-family:system-ui,sans-serif;box-shadow:none}
+.classic button.go{background:var(--accent)}
+.classic h1{background:none;color:var(--accent);animation:none}
+.classic header,.classic .display span.on{box-shadow:none}
+.classic .hud{background:var(--screen);border-color:var(--key)}
+.classic .confetti{display:none}
+.heist{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;overflow:hidden;background:radial-gradient(circle,#5a0f2e,#0b0410 75%);color:#fff;animation:rise .3s}
+.heist .thief{font-size:96px;animation:sneak 1s cubic-bezier(.2,1.6,.4,1)}
+.heist h2{color:#ff5d8f;font-size:34px;margin:10px 0;letter-spacing:.15em;text-shadow:0 0 18px #ff5d8f}
+.heist p{max-width:300px;font-size:19px}
+.heist .sum{font-size:44px;font-weight:700;animation:pop .6s 3}
+.heist button{max-width:240px}
+.loot{position:fixed;bottom:-30px;font-size:26px;animation:steal 1.8s ease-in infinite}
+@keyframes sneak{from{transform:translateX(-100vw) rotate(-40deg)}}
+@keyframes steal{to{transform:translateY(-105vh) rotate(360deg);opacity:0}}
 </style>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#15171b">
+<meta name="theme-color" content="#0d0f1f">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -62,7 +113,9 @@ const fail = e => alert('Connection problem: ' + e.message);
 function lock(len) {
   const el = document.createElement('div');
   el.className = 'lock';
-  el.innerHTML = '<div class="display" aria-live="polite">' + '–'.repeat(len) + '</div><div class="keys"></div>';
+  el.innerHTML = '<div class="display" aria-live="polite"></div><div class="keys"></div>';
+  const slots = code => Array.from({ length: len }, (_, i) => '<span' + (code[i] ? ' class="on"' : '') + '>' + (code[i] || '') + '</span>').join('');
+  el.firstChild.innerHTML = slots('');
   let code = '';
   for (const k of ['1','2','3','4','5','6','7','8','9','C','0','⌫']) {
     const b = document.createElement('button');
@@ -71,7 +124,8 @@ function lock(len) {
       if (k === 'C') code = '';
       else if (k === '⌫') code = code.slice(0, -1);
       else if (code.length < len) code += k;
-      el.firstChild.textContent = code.padEnd(len, '–');
+      el.firstChild.innerHTML = slots(code);
+      if (navigator.vibrate) navigator.vibrate(8);
     };
     el.lastChild.append(b);
   }
@@ -80,6 +134,8 @@ function lock(len) {
 
 function screen(text, fields = [], extra = '') {
   app.innerHTML = '<p></p>';
+  app.setAttribute('data-view', '');
+  if (/^You (win|unlocked)/.test(text)) celebrate();
   app.firstChild.textContent = text;
   for (const [label, fn, hasInput] of fields) {
     let input;
@@ -90,7 +146,7 @@ function screen(text, fields = [], extra = '') {
     const b = document.createElement('button');
     b.textContent = label;
     b.type = 'button';
-    b.className = ['Back', 'Leave game'].includes(label) || label.startsWith('Change name') ? 'quiet' : (label === 'New Game' || hasInput || label === 'Play again') ? 'go' : '';
+    b.className = ['Back', 'Leave game', 'Home', 'Cancel'].includes(label) || label.startsWith('Change name') || label.startsWith('Switch to') ? 'quiet' : (label === 'New Game' || hasInput || label === 'Play again') ? 'go' : '';
     b.onclick = () => fn(input && input.value);
     app.append(b);
   }
@@ -114,6 +170,112 @@ function nameScreen(next) {
     myName = clean(input.value); localStorage.setItem('duelName', myName); next();
   };
   app.append(input, b);
+  const back = document.createElement('button');
+  back.textContent = 'Back'; back.className = 'quiet'; back.onclick = home;
+  app.append(back);
+}
+
+// Coins, streaks and the score card are saved on this phone
+let stats = { coins: 0, wins: 0, losses: 0, streak: 0, best: 0, log: [] };
+try { stats = Object.assign(stats, JSON.parse(localStorage.getItem('duelStats'))); } catch (e) {}
+const ranks = [[0, 'Rookie'], [100, 'Tinkerer'], [300, 'Locksmith'], [700, 'Vault Master'], [1500, 'Legend']];
+const levelName = () => ({ 3: 'Easy', 4: 'Medium', 5: 'Hard', 6: 'Expert' })[N];
+
+function hud() {
+  const i = ranks.filter(r => stats.coins >= r[0]).length - 1, next = ranks[i + 1];
+  const done = next ? (stats.coins - ranks[i][0]) / (next[0] - ranks[i][0]) * 100 : 100;
+  return '<div class="hud"><div><span>' + (myName || 'Player') + '</span><span class="gold">🪙 ' + Number(stats.coins) + '</span></div>' +
+    '<div class="bar"><span style="width:' + done + '%"></span></div>' +
+    '<div><small>' + ranks[i][1] + (next ? ' → ' + next[1] + ' at ' + next[0] : '') + '</small><small>🔥 ' + Number(stats.streak) + '</small></div></div>';
+}
+
+// Saves a finished game and returns the reward banner
+function record(won, rival, guesses) {
+  let earned = 0;
+  if (won) {
+    stats.wins++; stats.streak++;
+    stats.best = Math.max(stats.best, stats.streak);
+    earned = { 3: 10, 4: 20, 5: 40, 6: 80 }[N] + Math.min(25, (stats.streak - 1) * 5);
+    stats.coins += earned;
+  } else { stats.losses++; stats.streak = 0; }
+  stats.log = [{ won, rival, level: levelName(), guesses }, ...stats.log].slice(0, 10);
+  localStorage.setItem('duelStats', JSON.stringify(stats));
+  return won ? '<div class="reward gold">+' + earned + ' coins 🪙</div>' : '';
+}
+
+function scoreCard() {
+  const rows = stats.log.map(g => '<p><span>' + (g.won ? '🏆' : '✖') + ' ' + clean(g.rival) + '</span><span>' + clean(g.level) + ' · ' + Number(g.guesses) + ' tries</span></p>').join('');
+  screen('Won ' + stats.wins + ' · Lost ' + stats.losses + ' · Best streak ' + stats.best, [['Back', home]],
+    hud() + '<div class="log">' + (rows || '<p>No games yet.</p>') + '</div>');
+}
+
+function setLook(classic) {
+  localStorage.setItem('duelLook', classic ? 'classic' : 'arcade');
+  if (document.body.classList) document.body.classList.toggle('classic', classic);
+}
+let classicLook = localStorage.getItem('duelLook') === 'classic';
+setLook(classicLook);
+
+// The owner's secret: tap the credit five times and enter the passcode
+let boss = false;
+function checkBoss(pass) {
+  if (!pass || !window.crypto || !crypto.subtle) return Promise.resolve(false);
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass)).then(buf => {
+    boss = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('') === 'cd77e719ecc9d42f26fded88a8d8f2841df44b55eee2acbbfc4cf7ed535de1ec';
+    return boss;
+  });
+}
+checkBoss(localStorage.getItem('duelBoss'));
+const credit = document.querySelector && document.querySelector('footer');
+if (credit) {
+  let taps = 0, timer;
+  credit.onclick = () => {
+    clearTimeout(timer); timer = setTimeout(() => taps = 0, 1500);
+    if (++taps < 5) return;
+    taps = 0;
+    const pass = (prompt('Passcode') || '').trim();
+    checkBoss(pass).then(ok => {
+      if (ok) { localStorage.setItem('duelBoss', pass); shown = null; alert('Heist mode on.'); }
+    });
+  };
+}
+
+function saveStats() { localStorage.setItem('duelStats', JSON.stringify(stats)); }
+
+function heist(title, message, amount) {
+  const el = document.createElement('div');
+  el.className = 'heist';
+  el.setAttribute('role', 'alertdialog');
+  el.innerHTML = '<div class="thief">🦹</div><h2>' + title + '</h2><p>' + message + '</p><div class="sum gold">' + amount + ' 🪙</div>';
+  for (let i = 0; i < 24; i++) {
+    const c = document.createElement('span');
+    c.className = 'loot'; c.textContent = '🪙';
+    c.style.cssText = 'left:' + Math.random() * 95 + '%;animation-delay:' + Math.random() * 1.8 + 's';
+    el.append(c);
+  }
+  const b = document.createElement('button');
+  b.textContent = 'OK'; b.className = 'go';
+  b.onclick = () => el.remove();
+  el.append(b);
+  document.body.append(el);
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
+}
+
+// The winner keeps listening for a heist, even after leaving the results screen
+let watching;
+function watchHeist(gameRef) {
+  if (watching === gameRef.key) return;
+  watching = gameRef.key;
+  const loot = gameRef.child('steal');
+  loot.on('value', snap => {
+    const v = snap.val();
+    if (!v || v.done) return;
+    loot.off();
+    const amount = Math.min(stats.coins, Math.max(0, Number(v.amount) || 0));
+    stats.coins -= amount; saveStats();
+    loot.child('done').set(true);
+    heist('ROBBED!', 'You might have won, but it’s my game, so I’m stealing your coins.', '-' + amount);
+  });
 }
 
 function home() {
@@ -122,13 +284,18 @@ function home() {
     ['Join Game', named(online(joinScreen))],
     ['Find a Rival', named(online(() => level(match)))],
     ['Beat the Machine', named(() => level(solo))],
-    ...(myName ? [['Change name (' + myName + ')', () => nameScreen(home)]] : [])
+    ['Score Card', scoreCard],
+    ...(myName ? [['Change name (' + myName + ')', () => nameScreen(home)]] : []),
+    [classicLook ? 'Switch to Arcade look' : 'Switch to Classic look', () => { classicLook = !classicLook; setLook(classicLook); home(); }]
   ]);
+  app.setAttribute('data-view', 'home');
+  app.firstChild.insertAdjacentHTML('afterend', hud());
 }
 
 function level(next) {
   const pick = (name, digits) => [name + ' · ' + digits + ' digits', () => { N = digits; next(); }];
   screen('Choose a level.', [pick('Easy', 3), pick('Medium', 4), pick('Hard', 5), pick('Expert', 6), ['Back', home]]);
+  app.setAttribute('data-view', 'level');
 }
 
 const online = fn => () => db ? fn() : alert('Online play isn’t available right now.');
@@ -156,20 +323,31 @@ function solo() {
       pool = pool.filter(n => score(c, n) === r);
       turn();
     }, true], ['Leave game', home]], sheet(moves, 'Machine'));
-    const end = text => screen(text, [['Play again', solo], ['Back', home]], sheet(moves, 'Machine'));
+    const end = text => {
+      const reward = record(text.startsWith('You'), 'Machine', Math.ceil(moves.length / 2));
+      screen(text, [['Play again', solo], ['Home', home]], reward + sheet(moves, 'Machine'));
+    };
     turn();
   }, true], ['Back', home]]);
 }
 
 // Pair with whoever is waiting, or become the one waiting
+let search = 0;
 function match() {
-  screen('Looking for a rival…');
+  const attempt = ++search, stale = () => attempt !== search;
+  screen('Looking for a rival…', [['Cancel', () => { search++; home(); }]]);
   const code = String(Math.floor(1000 + Math.random() * 9000));
   const queue = db.ref('waiting/' + N);
   let other;
   db.ref('games/' + code).set({ joined: false, len: N })
-    .then(() => queue.transaction(w => { other = w; return w ? null : code; }))
+    .then(() => stale() ? null : queue.transaction(w => { other = w; return w ? null : code; }))
     .then(() => {
+      if (stale()) {
+        // Cancelled: undo our place in the queue, or put the other player back
+        db.ref('games/' + code).remove();
+        queue.transaction(w => w === code ? null : w || other || null);
+        return;
+      }
       if (other) {
         db.ref('games/' + code).remove();
         return db.ref('games/' + other + '/joined').transaction(j => j ? undefined : true)
@@ -220,10 +398,22 @@ function leave() {
 }
 
 function sheet(moves, other = 'Rival') {
-  return '<div class="sheet">' + [0,1].map(p => '<div><b>' + (p === me ? myName || 'You' : other) + '</b>' +
+  const pips = n => Array.from({ length: N }, (_, i) => '<i' + (i < n ? ' class="hit"' : '') + '></i>').join('');
+  return '<div class="sheet">' + [0,1].map(p => '<div class="col"><b>' + (p === me ? myName || 'You' : other) + '</b>' +
     moves.filter((m, i) => i % 2 === p).map(m =>
-      '<p>' + (valid(m.g) ? m.g : '?') + (m.s === undefined ? '' : ' (' + Number(m.s) + ')') + '</p>'
+      '<p aria-label="' + (m.s === undefined ? 'waiting' : Number(m.s) + ' right') + '">' + (valid(m.g) ? m.g : '?') + '<br>' + pips(Number(m.s) || 0) + '</p>'
     ).join('') + '</div>').join('') + '</div>';
+}
+
+// Falling confetti for a win
+function celebrate() {
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('span');
+    c.className = 'confetti';
+    c.style.cssText = 'left:' + Math.random() * 100 + 'vw;animation-delay:' + Math.random() * .6 + 's;background:' + ['#5ff2c0','#8b7bff','#ffd166','#ff5d8f'][i % 4];
+    document.body.append(c);
+    setTimeout(() => c.remove(), 3000);
+  }
 }
 
 function render() {
@@ -268,7 +458,25 @@ function render() {
   } else if (won) {
     const winner = (n - 1) % 2 === me ? 'You win!' : rival + ' wins.';
     const theirs = valid(reveal[1 - me]) ? ' Their number was ' + reveal[1 - me] + '.' : '';
-    screen(winner + theirs, [['Play again', leave]], sheet(moves, rival));
+    if (saved.reward === undefined) {
+      const before = stats.coins;
+      saved.reward = record((n - 1) % 2 === me, rival, moves.filter((m, i) => i % 2 === me).length);
+      saved.earned = stats.coins - before;
+      save();
+    }
+    const iWon = (n - 1) % 2 === me;
+    if (iWon) {
+      if (!game.earned || game.earned[me] === undefined) ref.child('earned/' + me).set(saved.earned || 0);
+      watchHeist(ref);
+    }
+    const prize = Number(game.earned && game.earned[1 - me]) || 0;
+    const steal = boss && !iWon && prize > 0 && !game.steal ? [['🦹 Steal their ' + prize + ' coins', () => {
+      ref.child('steal').set({ amount: prize }).then(() => {
+        stats.coins += prize; saveStats();
+        heist('HEIST!', 'You lost the round and took the loot anyway.', '+' + prize);
+      }).catch(fail);
+    }]] : [];
+    screen(winner + theirs, [...steal, ['Home', leave]], saved.reward + sheet(moves, rival));
   } else if (n % 2 === me && (!last || last.s !== undefined)) {
     screen('Your turn. Your number is ' + saved.secret + '.', [
       ['Guess', v => {
