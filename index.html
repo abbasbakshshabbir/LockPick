@@ -15,6 +15,7 @@ header div{font-size:13px;color:var(--dim)}
 button{width:100%;font:inherit;font-weight:600;padding:15px;margin:5px 0;border:0;border-radius:14px;background:var(--key);color:var(--text);cursor:pointer}
 button.go{background:var(--accent);color:var(--screen)}
 button.quiet{background:none;color:var(--dim);padding:8px}
+input{width:100%;font:inherit;font-size:20px;text-align:center;padding:14px;margin:5px 0;border:0;border-radius:14px;background:var(--screen);color:var(--accent)}
 button:focus-visible{outline:2px solid var(--accent)}
 .display{font:34px/1.7 ui-monospace,monospace;letter-spacing:.4em;padding-left:.4em;background:var(--screen);color:var(--accent);border-radius:14px}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
@@ -85,19 +86,39 @@ function screen(text, fields = [], extra = '') {
     const b = document.createElement('button');
     b.textContent = label;
     b.type = 'button';
-    b.className = ['Back', 'Leave game'].includes(label) ? 'quiet' : (label === 'New Game' || hasInput || label === 'Play again') ? 'go' : '';
+    b.className = ['Back', 'Leave game'].includes(label) || label.startsWith('Change name') ? 'quiet' : (label === 'New Game' || hasInput || label === 'Play again') ? 'go' : '';
     b.onclick = () => fn(input && input.value);
     app.append(b);
   }
   app.insertAdjacentHTML('beforeend', extra);
 }
 
+// Names are stripped of markup characters because they are shown to the other player
+const clean = n => String(n || '').replace(/[<>&"']/g, '').trim().slice(0, 12);
+let myName = clean(localStorage.getItem('duelName'));
+const named = fn => () => myName ? fn() : nameScreen(fn);
+
+function nameScreen(next) {
+  screen('What should we call you?');
+  const input = document.createElement('input');
+  input.maxLength = 12; input.value = myName; input.placeholder = 'Your name';
+  input.setAttribute('aria-label', 'Your name');
+  const b = document.createElement('button');
+  b.textContent = 'Continue'; b.className = 'go';
+  b.onclick = () => {
+    if (!clean(input.value)) return alert('Enter a name.');
+    myName = clean(input.value); localStorage.setItem('duelName', myName); next();
+  };
+  app.append(input, b);
+}
+
 function home() {
   screen('Unlock their code before they unlock yours.', [
-    ['New Game', online(() => level(create))],
-    ['Join Game', online(joinScreen)],
-    ['Find a Rival', online(() => level(match))],
-    ['Beat the Machine', () => level(solo)]
+    ['New Game', named(online(() => level(create)))],
+    ['Join Game', named(online(joinScreen))],
+    ['Find a Rival', named(online(() => level(match)))],
+    ['Beat the Machine', named(() => level(solo))],
+    ...(myName ? [['Change name (' + myName + ')', () => nameScreen(home)]] : [])
   ]);
 }
 
@@ -152,7 +173,9 @@ function match() {
       }
       queue.onDisconnect().remove();
       searching = true;
-      saved = { code, me: 0, random: true }; save(); listen();
+      saved = { code, me: 0, random: true }; save();
+      db.ref('games/' + code + '/names/0').set(myName).catch(fail);
+      listen();
     }).catch(fail);
 }
 
@@ -172,7 +195,9 @@ function join(code) {
 }
 
 function enter(code, player) {
-  saved = { code, me: player }; save(); listen();
+  saved = { code, me: player }; save();
+  db.ref('games/' + code + '/names/' + player).set(myName).catch(fail);
+  listen();
 }
 
 function listen() {
@@ -191,7 +216,7 @@ function leave() {
 }
 
 function sheet(moves, other = 'Rival') {
-  return '<div class="sheet">' + [0,1].map(p => '<div><b>' + (p === me ? 'You' : other) + '</b>' +
+  return '<div class="sheet">' + [0,1].map(p => '<div><b>' + (p === me ? myName || 'You' : other) + '</b>' +
     moves.filter((m, i) => i % 2 === p).map(m =>
       '<p>' + (valid(m.g) ? m.g : '?') + (m.s === undefined ? '' : ' (' + Number(m.s) + ')') + '</p>'
     ).join('') + '</div>').join('') + '</div>';
@@ -208,6 +233,7 @@ function render() {
   const moves = Object.values(game.moves || {});
   const ready = game.ready || {};
   const n = moves.length, last = moves[n - 1];
+  const rival = clean(game.names && game.names[1 - me]) || 'Rival';
 
   // Your phone scores your friend's guess against your secret
   if (last && last.s === undefined && (n - 1) % 2 !== me) {
@@ -236,17 +262,17 @@ function render() {
   } else if (!ready[0] || !ready[1]) {
     screen(saved.random && !game.joined ? 'Looking for a rival… Keep this page open.' : 'Game code ' + saved.code + '. Waiting for your rival…', [quit]);
   } else if (won) {
-    const winner = (n - 1) % 2 === me ? 'You win!' : 'Your rival wins.';
+    const winner = (n - 1) % 2 === me ? 'You win!' : rival + ' wins.';
     const theirs = valid(reveal[1 - me]) ? ' Their number was ' + reveal[1 - me] + '.' : '';
-    screen(winner + theirs, [['Play again', leave]], sheet(moves));
+    screen(winner + theirs, [['Play again', leave]], sheet(moves, rival));
   } else if (n % 2 === me && (!last || last.s !== undefined)) {
     screen('Your turn. Your number is ' + saved.secret + '.', [
       ['Guess', v => {
         if (!valid(v)) return alert('Enter ' + N + ' digits.');
         ref.child('moves/' + n).set({ g: v }).catch(fail);
-      }, true], quit], sheet(moves));
+      }, true], quit], sheet(moves, rival));
   } else {
-    screen('Waiting for your rival…', [quit], sheet(moves));
+    screen('Waiting for ' + rival + '…', [quit], sheet(moves, rival));
   }
 }
 
