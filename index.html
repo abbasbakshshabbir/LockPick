@@ -24,7 +24,7 @@ button:focus-visible{outline:2px solid var(--accent)}
 .sheet p{margin:2px 0}
 .sheet b{color:var(--accent)}
 body{padding-bottom:64px}
-footer{position:fixed;left:12px;bottom:14px;padding:7px 14px;border:1px solid var(--key);border-radius:99px;background:var(--case);color:var(--dim);font-size:13px}
+footer{position:fixed;left:8px;bottom:18px;padding:7px 14px;border:1px solid var(--key);border-radius:99px;background:var(--case);color:var(--dim);font-size:13px}
 </style>
 </head>
 <body>
@@ -48,15 +48,16 @@ const app = document.getElementById('app');
 let db, ref, me, game, shown, searching;
 let saved = JSON.parse(localStorage.getItem('duel') || 'null');
 const save = () => localStorage.setItem('duel', JSON.stringify(saved));
-const score = (a, b) => [0,1,2,3].filter(i => a[i] === b[i]).length;
-const valid = v => /^\d{4}$/.test(v);
+let N = 4; // digits in a secret code, set by the level
+const score = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] === b[i]) n++; return n; };
+const valid = v => typeof v === 'string' && v.length === N && /^\d+$/.test(v);
 const fail = e => alert('Connection problem: ' + e.message);
 
 // Digital keypad lock
-function lock() {
+function lock(len) {
   const el = document.createElement('div');
   el.className = 'lock';
-  el.innerHTML = '<div class="display" aria-live="polite">––––</div><div class="keys"></div>';
+  el.innerHTML = '<div class="display" aria-live="polite">' + '–'.repeat(len) + '</div><div class="keys"></div>';
   let code = '';
   for (const k of ['1','2','3','4','5','6','7','8','9','C','0','⌫']) {
     const b = document.createElement('button');
@@ -64,8 +65,8 @@ function lock() {
     b.onclick = () => {
       if (k === 'C') code = '';
       else if (k === '⌫') code = code.slice(0, -1);
-      else if (code.length < 4) code += k;
-      el.firstChild.textContent = code.padEnd(4, '–');
+      else if (code.length < len) code += k;
+      el.firstChild.textContent = code.padEnd(len, '–');
     };
     el.lastChild.append(b);
   }
@@ -78,7 +79,7 @@ function screen(text, fields = [], extra = '') {
   for (const [label, fn, hasInput] of fields) {
     let input;
     if (hasInput) {
-      input = lock();
+      input = lock(typeof hasInput === 'number' ? hasInput : N);
       app.append(input.el);
     }
     const b = document.createElement('button');
@@ -92,36 +93,41 @@ function screen(text, fields = [], extra = '') {
 }
 
 function home() {
-  screen('Crack their code before they crack yours.', [
-    ['New Game', online(create)],
+  screen('Unlock their code before they unlock yours.', [
+    ['New Game', online(() => level(create))],
     ['Join Game', online(joinScreen)],
-    ['Find a Rival', online(match)],
-    ['Beat the Machine', solo]
+    ['Find a Rival', online(() => level(match))],
+    ['Beat the Machine', () => level(solo)]
   ]);
+}
+
+function level(next) {
+  const pick = (name, digits) => [name + ' · ' + digits + ' digits', () => { N = digits; next(); }];
+  screen('Choose a level.', [pick('Easy', 3), pick('Medium', 4), pick('Hard', 5), pick('Expert', 6), ['Back', home]]);
 }
 
 const online = fn => () => db ? fn() : alert('Online play isn’t available right now.');
 
 function joinScreen() {
-  screen('Enter your friend’s game code.', [['Join', join, true], ['Back', home]]);
+  screen('Enter your friend’s game code.', [['Join', join, 4], ['Back', home]]);
 }
 
 // Play against the computer, all on this phone
 function solo() {
-  let pool = Array.from({ length: 10000 }, (_, i) => String(i).padStart(4, '0'));
+  let pool = Array.from({ length: 10 ** N }, (_, i) => String(i).padStart(N, '0'));
   const random = () => pool[Math.floor(Math.random() * pool.length)];
   const theirs = random(), moves = [];
   me = 0;
   screen('Pick your secret code.', [['Lock it in', mine => {
-    if (!valid(mine)) return alert('Enter 4 digits.');
+    if (!valid(mine)) return alert('Enter ' + N + ' digits.');
     const turn = () => screen('Your guess. Your code is ' + mine + '.', [['Guess', g => {
-      if (!valid(g)) return alert('Enter 4 digits.');
+      if (!valid(g)) return alert('Enter ' + N + ' digits.');
       const s = score(g, theirs);
       moves.push({ g, s });
-      if (s === 4) return end('You cracked it!');
+      if (s === N) return end('You unlocked it!');
       const c = random(), r = score(c, mine);
       moves.push({ g: c, s: r });
-      if (r === 4) return end('The machine wins. Its code was ' + theirs + '.');
+      if (r === N) return end('The machine wins. Its code was ' + theirs + '.');
       pool = pool.filter(n => score(c, n) === r);
       turn();
     }, true], ['Leave game', home]], sheet(moves, 'Machine'));
@@ -134,9 +140,9 @@ function solo() {
 function match() {
   screen('Looking for a rival…');
   const code = String(Math.floor(1000 + Math.random() * 9000));
-  const queue = db.ref('waiting');
+  const queue = db.ref('waiting/' + N);
   let other;
-  db.ref('games/' + code).set({ joined: false })
+  db.ref('games/' + code).set({ joined: false, len: N })
     .then(() => queue.transaction(w => { other = w; return w ? null : code; }))
     .then(() => {
       if (other) {
@@ -152,11 +158,11 @@ function match() {
 
 function create() {
   const code = String(Math.floor(1000 + Math.random() * 9000));
-  db.ref('games/' + code).set({ joined: false }).then(() => enter(code, 0)).catch(fail);
+  db.ref('games/' + code).set({ joined: false, len: N }).then(() => enter(code, 0)).catch(fail);
 }
 
 function join(code) {
-  if (!valid(code)) return alert('Enter the 4-digit game code.');
+  if (!/^\d{4}$/.test(code)) return alert('Enter the 4-digit game code.');
   const r = db.ref('games/' + code);
   r.get().then(s => {
     if (!s.exists() || s.val().joined) return alert('No open game with that code.');
@@ -177,8 +183,8 @@ function listen() {
 
 function leave() {
   if (searching) {
-    db.ref('waiting').onDisconnect().cancel();
-    db.ref('waiting').transaction(w => w === saved.code ? null : w);
+    db.ref('waiting/' + N).onDisconnect().cancel();
+    db.ref('waiting/' + N).transaction(w => w === saved.code ? null : w);
     searching = false;
   }
   ref.off(); localStorage.removeItem('duel'); saved = null; home();
@@ -193,8 +199,9 @@ function sheet(moves, other = 'Rival') {
 
 function render() {
   if (!game) return leave();
+  N = game.len || 4;
   if (game.joined && searching) {
-    db.ref('waiting').onDisconnect().cancel(); searching = false;
+    db.ref('waiting/' + N).onDisconnect().cancel(); searching = false;
   }
   // A random game nobody joined is dropped after a page reload
   if (saved.random && me === 0 && !game.joined && !searching) return leave();
@@ -207,7 +214,7 @@ function render() {
     ref.child('moves/' + (n - 1) + '/s').set(score(last.g, saved.secret)).catch(fail);
     return;
   }
-  const won = last && last.s === 4;
+  const won = last && last.s === N;
   const reveal = game.reveal || {};
   if (won && !reveal[me]) ref.child('reveal/' + me).set(saved.secret).catch(fail);
 
@@ -221,7 +228,7 @@ function render() {
   if (!saved.secret) {
     screen('Game code ' + saved.code + '. Pick your secret number. You can’t change it.', [
       ['Lock it in', v => {
-        if (!valid(v)) return alert('Enter 4 digits.');
+        if (!valid(v)) return alert('Enter ' + N + ' digits.');
         saved.secret = v; save();
         ref.child('ready/' + me).set(true).catch(fail);
         render();
@@ -235,7 +242,7 @@ function render() {
   } else if (n % 2 === me && (!last || last.s !== undefined)) {
     screen('Your turn. Your number is ' + saved.secret + '.', [
       ['Guess', v => {
-        if (!valid(v)) return alert('Enter 4 digits.');
+        if (!valid(v)) return alert('Enter ' + N + ' digits.');
         ref.child('moves/' + n).set({ g: v }).catch(fail);
       }, true], quit], sheet(moves));
   } else {
