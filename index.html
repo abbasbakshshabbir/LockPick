@@ -19,12 +19,12 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}
 button.go{background:linear-gradient(90deg,var(--accent),#7fd8ff);color:#06231b;box-shadow:0 5px 0 #1f7f66}
 button.quiet{background:none;box-shadow:none;color:var(--dim);padding:8px;font-size:15px}
 button:focus-visible{outline:2px solid var(--accent)}
-#app[data-view=home] button:not(.quiet),#app[data-view=level] button:not(.quiet){display:flex;align-items:center;gap:12px;text-align:left;margin:9px 0}
-#app[data-view=home] button:not(.quiet)::before{font-size:22px;width:28px;text-align:center}
-#app[data-view=home] button:nth-of-type(1)::before{content:"⚡"}
-#app[data-view=home] button:nth-of-type(2)::before{content:"🔑"}
-#app[data-view=home] button:nth-of-type(3)::before{content:"🎯"}
-#app[data-view=home] button:nth-of-type(4)::before{content:"🤖"}
+#app[data-view=home]>button:not(.quiet),#app[data-view=level] button:not(.quiet){display:flex;align-items:center;gap:12px;text-align:left;margin:9px 0}
+#app[data-view=home]>button:not(.quiet)::before{font-size:22px;width:28px;text-align:center}
+#app[data-view=home]>button:nth-of-type(1)::before{content:"⚡"}
+#app[data-view=home]>button:nth-of-type(2)::before{content:"🔑"}
+#app[data-view=home]>button:nth-of-type(3)::before{content:"🎯"}
+#app[data-view=home]>button:nth-of-type(4)::before{content:"🤖"}
 #app[data-view=level] button:not(.quiet){border-left:8px solid var(--accent)}
 #app[data-view=level] button:nth-of-type(2){border-color:#ffd166}
 #app[data-view=level] button:nth-of-type(3){border-color:#ff9f5a}
@@ -59,8 +59,7 @@ footer{position:fixed;left:8px;bottom:18px;padding:7px 14px;border:1px solid var
 .log p{display:flex;justify-content:space-between;gap:8px;margin:6px 0}
 h1{background:linear-gradient(100deg,var(--accent) 30%,#fff 45%,var(--hot) 65%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:-250% 0}}
-#app[data-view=home] button:nth-of-type(5)::before{content:"📅"}
-#app[data-view=home] button:nth-of-type(6)::before{content:"🏆"}
+#app[data-view=home]>button:nth-of-type(5)::before{content:"🏆"}
 body.classic{--bg:#15171b;--case:#242830;--key:#313641;--edge:transparent;--screen:#0f1a17;--text:#d7dae0;--dim:#8b919c;--accent:#8fc1a9;--hot:#8fc1a9;background:var(--bg);font-family:system-ui,sans-serif}
 .classic main{background:var(--case);box-shadow:none}
 .classic button,.classic input,.classic button.go{font-family:system-ui,sans-serif;box-shadow:none}
@@ -103,14 +102,85 @@ input{-webkit-user-select:text;user-select:text}
 @keyframes load{from{transform:scaleX(0)}}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.splash{display:none}}
+.sheet p{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0;font-size:15px;letter-spacing:.1em}
+.sheet .rows{max-height:132px;overflow-y:auto}
+.sheet em{--p:0deg;flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;letter-spacing:0;background:conic-gradient(var(--accent) var(--p),var(--key) 0)}
+.sheet s{text-decoration:none;width:22px;height:22px;line-height:22px;border-radius:50%;background:var(--screen);font-weight:700}
+.sheet em.hit{box-shadow:0 0 10px var(--accent)}
+.sheet p:first-child{animation:slide .45s cubic-bezier(.2,1.4,.4,1)}
+.sheet p:first-child em{animation:ring .7s .2s}
+main.play{padding:10px}
+.play header{padding:6px}
+.play h1{font-size:18px}
+.play header div{display:none}
+.play #app>p{margin:6px 0 0}
+.play .timer{height:16px;margin:5px 0}
+.play .timer b{line-height:16px;font-size:11px}
+.play .display span{height:40px;line-height:36px;font-size:24px}
+.play .keys{gap:6px;margin:8px 0}
+.play .keys button{padding:7px 0;font-size:19px}
+.play button.go{padding:11px}
+.play button.quiet{margin:0;padding:6px}
+.play .sheet{margin-top:4px}
+.splash small{margin-top:8px;color:#eef0ff;font:500 16px "Chakra Petch",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;background:radial-gradient(2px 2px at 20px 30px,#5ff2c0,transparent),radial-gradient(2px 2px at 90px 120px,#8b7bff,transparent),radial-gradient(1px 1px at 150px 70px,#fff,transparent);background-size:180px 180px;animation:drift 14s linear infinite}
+body{isolation:isolate}
+body.classic::before{display:none}
+#app[data-view=home] button,#app[data-view=level] button{animation:slide .4s both}
+#app button:nth-of-type(2){animation-delay:.05s}#app button:nth-of-type(3){animation-delay:.1s}#app button:nth-of-type(4){animation-delay:.15s}#app button:nth-of-type(5){animation-delay:.2s}#app button:nth-of-type(6){animation-delay:.25s}
+#app[data-view=home] button.go::after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;transform:skewX(-20deg);background:#fff7;animation:sweep 3.5s 1s infinite}
+#app[data-view=home] button.go{position:relative;overflow:hidden}
+.hud .bar span{animation:load 1s both}
+@keyframes drift{to{background-position:180px -180px}}
+@keyframes slide{from{opacity:0;transform:translateX(-24px)}}
+@keyframes ring{50%{transform:scale(1.35) rotate(20deg)}}
+@keyframes sweep{30%,100%{left:120%}}
+.daily{margin:0 0 10px;padding:12px;border-radius:16px;border:2px dashed #ffd166;background:var(--screen);text-align:left}
+.daily b{display:flex;justify-content:space-between;font-size:18px}
+.daily p{margin:6px 0;font-size:14px;color:var(--dim)}
+.daily button{background:#ffd166;color:#241a00;box-shadow:none}
 </style>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0d0f1f">
+<meta name="theme-color" content="#2b2640">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@700;900&display=swap');
+body:not(.classic){--bg:#2b2640;--case:#3a3357;--key:#f6ecd9;--edge:#14111f;--screen:#1d1930;--text:#f6ecd9;--dim:#bdb4d4;--accent:#63d6a5;--hot:#ffb84c;background:var(--bg);font-family:Nunito,system-ui,sans-serif}
+body:not(.classic)::before{display:none}
+body:not(.classic) main{background:var(--case);border:3px solid var(--edge);border-radius:18px;box-shadow:8px 9px 0 var(--edge)}
+body:not(.classic) header{background:#ff6b57;border:3px solid var(--edge);border-radius:12px;box-shadow:none;transform:rotate(-1.5deg)}
+body:not(.classic) h1{font:400 30px Bungee,Impact,sans-serif;letter-spacing:.04em;padding:0;background:none;color:#fff8ea;animation:none;text-shadow:3px 3px 0 var(--edge)}
+body:not(.classic) header div{color:var(--edge);animation:none}
+body:not(.classic) button{font-family:Nunito,system-ui,sans-serif;font-weight:900;border:3px solid var(--edge);border-radius:12px;background:var(--key);color:var(--edge);box-shadow:4px 4px 0 var(--edge)}
+body:not(.classic) button:active{transform:translate(4px,4px);box-shadow:none}
+body:not(.classic) button.go{background:var(--accent)}
+body:not(.classic) button.go::after{display:none}
+body:not(.classic) button.quiet{background:none;border:0;box-shadow:none;color:var(--dim);text-decoration:underline;text-underline-offset:4px}
+body:not(.classic) input,body:not(.classic) .display span{font-family:Bungee,Impact,sans-serif;border:3px solid var(--edge);background:var(--screen);box-shadow:none}
+body:not(.classic) .display span.on{background:var(--hot);color:var(--edge);transform:rotate(-3deg)}
+body:not(.classic) .hud{background:var(--screen);border:3px solid var(--edge);border-radius:12px}
+body:not(.classic) .bar span{background:var(--hot)}
+body:not(.classic) .gold{color:var(--hot);text-shadow:none}
+body:not(.classic) .daily{background:var(--hot);color:var(--edge);border:3px solid var(--edge);box-shadow:4px 4px 0 var(--edge);transform:rotate(1deg)}
+body:not(.classic) .daily .gold,body:not(.classic) .daily p{color:var(--edge)}
+body:not(.classic) .daily button{background:var(--key);color:var(--edge)}
+body:not(.classic) .sheet div.col,body:not(.classic) .log{border:3px solid var(--edge)}
+body:not(.classic) .sheet em.hit{box-shadow:none}
+body:not(.classic) footer{border:3px solid var(--edge);transform:rotate(-2deg)}
+body:not(.classic) #app[data-view=home]>button:not(.quiet)::before{content:"";width:26px;height:26px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+body:not(.classic) #app[data-view=home]>button:nth-of-type(1){--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M13%202%204%2014h7l-1%208%209-12h-7z%27/%3E%3C/svg%3E")}
+body:not(.classic) #app[data-view=home]>button:nth-of-type(2){--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%278%27%20cy%3D%2715%27%20r%3D%275%27/%3E%3Cpath%20d%3D%27M12%2011%2021%203m-4%204%203%203%27/%3E%3C/svg%3E")}
+body:not(.classic) #app[data-view=home]>button:nth-of-type(3){--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%273%27/%3E%3C/svg%3E")}
+body:not(.classic) #app[data-view=home]>button:nth-of-type(4){--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%274%27%20y%3D%278%27%20width%3D%2716%27%20height%3D%2712%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M12%208V3M9%2013v1m6-1v1%27/%3E%3C/svg%3E")}
+body:not(.classic) #app[data-view=home]>button:nth-of-type(5){--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M7%204h10v6a5%205%200%200%201-10%200zM7%206H4c0%203%201%204%203%204m10-4h3c0%203-1%204-3%204m-5%205v4m-4%201h8%27/%3E%3C/svg%3E")}
+body:not(.classic) main.play h1{font-size:18px}
+body:not(.classic) main.play{box-shadow:5px 6px 0 var(--edge)}
+body:not(.classic) .play .keys button{box-shadow:3px 3px 0 var(--edge)}
+</style>
 </head>
 <body>
-<div class="splash" aria-hidden="true" onclick="this.remove()"><b id="splashLock">🔒</b><strong>LOCK PICK</strong><i></i></div>
+<div class="splash" aria-hidden="true" onclick="this.remove()"><b id="splashLock">🔒</b><strong>LOCK PICK</strong><small>Think. Don’t scroll.</small><i></i></div>
 <script>
 setTimeout(function(){var l=document.getElementById('splashLock');if(l)l.textContent='🔓'},1500);
 setTimeout(function(){var e=document.querySelector('.splash');if(e)e.remove()},2500);
@@ -169,6 +239,7 @@ function screen(text, fields = [], extra = '', onTimeout) {
   app.innerHTML = '<p></p>';
   app.setAttribute('data-view', '');
   effects(text);
+  if (app.parentNode) app.parentNode.className = fields.some(f => f[0] === 'Guess') ? 'play' : '';
   app.firstChild.textContent = text;
   if (onTimeout) countdown(onTimeout);
   for (const [label, fn, hasInput] of fields) {
@@ -180,7 +251,7 @@ function screen(text, fields = [], extra = '', onTimeout) {
     const b = document.createElement('button');
     b.textContent = label;
     b.type = 'button';
-    b.className = ['Back', 'Leave game', 'Home', 'Cancel', 'How to Play'].includes(label) || label.startsWith('Change name') || label.startsWith('Switch to') || label.startsWith('Sound:') ? 'quiet' : (label === 'New Game' || hasInput || label === 'Play again') ? 'go' : '';
+    b.className = ['Back', 'Leave game', 'Home', 'Cancel', 'How to Play', 'Settings'].includes(label) || label.startsWith('Change name') || label.startsWith('Switch to') || label.startsWith('Sound:') ? 'quiet' : (label === 'New Game' || hasInput || label === 'Play again') ? 'go' : '';
     b.onclick = () => { sfx(label === 'Guess' ? 'clunk' : 'key'); fn(input && input.value); };
     app.append(b);
   }
@@ -205,7 +276,7 @@ function nameScreen(next) {
   };
   app.append(input, b);
   const back = document.createElement('button');
-  back.textContent = 'Back'; back.className = 'quiet'; back.onclick = home;
+  back.textContent = 'Back'; back.className = 'quiet'; back.onclick = next === settings ? settings : home;
   app.append(back);
 }
 
@@ -218,9 +289,9 @@ const levelName = () => ({ 3: 'Easy', 4: 'Medium', 5: 'Hard', 6: 'Expert' })[N];
 function hud() {
   const i = ranks.filter(r => stats.coins >= r[0]).length - 1, next = ranks[i + 1];
   const done = next ? (stats.coins - ranks[i][0]) / (next[0] - ranks[i][0]) * 100 : 100;
-  return '<div class="hud"><div><span>' + (myName || 'Player') + '</span><span class="gold">🪙 ' + Number(stats.coins) + '</span></div>' +
+  return '<div class="hud"><div><span>' + (myName || 'Player') + '</span><span class="gold">' + Number(stats.coins) + ' coins</span></div>' +
     '<div class="bar"><span style="width:' + done + '%"></span></div>' +
-    '<div><small>' + ranks[i][1] + (next ? ' → ' + next[1] + ' at ' + next[0] : '') + '</small><small>🔥 ' + Number(stats.streak) + '</small></div></div>';
+    '<div><small>' + ranks[i][1] + (next ? ' → ' + next[1] + ' at ' + next[0] : '') + '</small><small>Win streak ' + Number(stats.streak) + '</small></div></div>';
 }
 
 // Saves a finished game and returns the reward banner
@@ -234,7 +305,7 @@ function record(won, rival, guesses) {
   } else { stats.losses++; stats.streak = 0; }
   stats.log = [{ won, rival, level: levelName(), guesses }, ...stats.log].slice(0, 10);
   localStorage.setItem('duelStats', JSON.stringify(stats));
-  return won ? '<div class="reward gold">+' + earned + ' coins 🪙</div>' : '';
+  return won ? '<div class="reward gold">+' + earned + ' coins</div>' : '';
 }
 
 function scoreCard() {
@@ -244,6 +315,18 @@ function scoreCard() {
       const mine = stats.coins >= r[0] && !(ranks[i + 1] && stats.coins >= ranks[i + 1][0]);
       return '<p' + (mine ? ' class="gold"' : '') + '><span>' + (mine ? '▶ ' : '') + r[1] + '</span><span>' + r[0] + ' coins</span></p>';
     }).join('') + '</div><div class="log">' + (rows || '<p>No games yet.</p>') + '</div>');
+}
+
+function addReset(after) {
+  const b = document.createElement('button');
+  b.textContent = 'Reset Score Card'; b.className = 'quiet';
+  let sure = false;
+  b.onclick = () => {
+    if (!sure) { sure = true; b.textContent = 'Tap again to erase coins and scores'; return; }
+    stats = { coins: 0, wins: 0, losses: 0, streak: 0, best: 0, log: [], daily: stats.daily };
+    saveStats(); after();
+  };
+  app.append(b);
 }
 
 function setLook(classic) {
@@ -324,8 +407,8 @@ function howTo() {
     '<p>4. First to get every digit wins coins.</p>' +
     '<p><b class="gold">The game screen</b></p>' +
     '<p>⌨️ Tap the keys to enter your guess, then press Guess. ⌫ deletes one digit, C clears all.</p>' +
-    '<p>📋 Below are two columns: your guesses and your rival’s.</p>' +
-    '<p>🟢 Lit dots show how many digits are right. Their order doesn’t show which ones.</p>' +
+    '<p>📋 Below are your guesses and your rival’s, newest first.</p>' +
+    '<p>🟢 The ringed number is how many digits are right. It doesn’t show which ones.</p>' +
     '<p>⏳ If you see “Waiting”, it’s your rival’s turn.</p>' +
     '<p>⏱ Online and against the machine, you have 30 seconds a turn or it’s skipped.</p>' +
     '<p>📅 Daily Code: one new code a day, worth 50 coins.</p>' +
@@ -404,26 +487,46 @@ function daily() {
     tries.unshift({ g, s });
     if (s < 4) return turn();
     stats.daily = today; stats.coins += 50; saveStats();
-    screen('Daily code cracked in ' + tries.length + '!', [['Home', home]], '<div class="reward gold">+50 coins 🪙</div>' + list());
+    screen('Daily code cracked in ' + tries.length + '!', [['Home', home]], '<div class="reward gold">+50 coins</div>' + list());
   }, true], ['Back', home]], list());
   turn();
 }
 
+function settings() {
+  screen('Settings', [
+    [muted ? 'Sound and vibration: Off' : 'Sound and vibration: On', () => { muted = !muted; localStorage.setItem('duelMute', muted ? '1' : ''); settings(); }],
+    [classicLook ? 'Look: Classic' : 'Look: Arcade', () => { classicLook = !classicLook; setLook(classicLook); settings(); }],
+    [myName ? 'Name: ' + myName : 'Set your name', () => nameScreen(settings)],
+    ['Back', home]
+  ]);
+  addReset(settings);
+}
+
 function home() {
-  screen('Unlock their code before they unlock yours.', [
+  screen('A mind game, not a mindless scroll.', [
     ['New Game', named(online(() => level(create)))],
     ['Join Game', named(online(joinScreen))],
     ['Find a Rival', named(online(() => level(match)))],
     ['Beat the Machine', named(() => level(solo))],
-    ['Daily Code', named(daily)],
     ['Score Card', scoreCard],
     ['How to Play', howTo],
-    ...(myName ? [['Change name (' + myName + ')', () => nameScreen(home)]] : []),
-    [muted ? 'Sound: Off' : 'Sound: On', () => { muted = !muted; localStorage.setItem('duelMute', muted ? '1' : ''); home(); }],
-    [classicLook ? 'Switch to Arcade look' : 'Switch to Classic look', () => { classicLook = !classicLook; setLook(classicLook); home(); }]
+    ['Settings', settings]
   ]);
   app.setAttribute('data-view', 'home');
   app.firstChild.insertAdjacentHTML('afterend', hud());
+  const d = new Date(), solved = stats.daily === d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  const box = document.createElement('div');
+  box.className = 'daily';
+  box.innerHTML = '<b>Daily Code <span class="gold">+50 coins</span></b><p>' +
+    (solved ? 'Solved today. A new code arrives tomorrow.' : 'One new 4-digit code a day. Solo, no timer: a quick workout for your brain.') + '</p>';
+  if (!solved) {
+    const go = document.createElement('button');
+    go.textContent = 'Solve today’s code'; go.onclick = named(daily);
+    box.append(go);
+  }
+  // Sits above the game modes, right under your coins
+  const first = app.querySelector && app.querySelector('button');
+  if (first) app.insertBefore(box, first); else app.append(box);
 }
 
 function level(next) {
@@ -535,11 +638,12 @@ function leave() {
 }
 
 function sheet(moves, other = 'Rival') {
-  const pips = n => Array.from({ length: N }, (_, i) => '<i' + (i < n ? ' class="hit"' : '') + '></i>').join('');
-  return '<div class="sheet">' + [0,1].map(p => '<div class="col"><b>' + (p === me ? myName || 'You' : other) + '</b>' +
-    moves.filter((m, i) => i % 2 === p).map(m =>
-      '<p aria-label="' + (m.s === undefined ? 'waiting' : Number(m.s) + ' right') + '">' + (valid(m.g) ? m.g : m.g === '-' ? '⏱' : '?') + '<br>' + pips(Number(m.s) || 0) + '</p>'
-    ).join('') + '</div>').join('') + '</div>';
+  const badge = v => v === undefined ? '<em>…</em>' :
+    '<em class="' + (Number(v) ? 'hit' : '') + '" style="--p:' + (Number(v) || 0) / N * 360 + 'deg" aria-label="' + Number(v) + ' right"><s>' + Number(v) + '</s></em>';
+  return '<div class="sheet">' + [0,1].map(p => '<div class="col"><b>' + (p === me ? myName || 'You' : other) + '</b><div class="rows">' +
+    moves.filter((m, i) => i % 2 === p).reverse().map(m =>
+      '<p><span>' + (valid(m.g) ? m.g : m.g === '-' ? '⏱' : '?') + '</span>' + badge(m.s) + '</p>'
+    ).join('') + '</div></div>').join('') + '</div>';
 }
 
 // Falling confetti for a win

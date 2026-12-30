@@ -3,8 +3,8 @@
  "short_name": "Lock Pick",
  "start_url": "./",
  "display": "standalone",
- "background_color": "#15171b",
- "theme_color": "#15171b",
+ "background_color": "#2b2640",
+ "theme_color": "#2b2640",
  "icons": [
   {
    "src": "icon-192.png",
