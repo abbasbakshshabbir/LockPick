@@ -5,23 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lock Pick</title>
 <style>
-:root{--bg:#1c1f24;--panel:#262a31;--key:#323741;--text:#d7dae0;--accent:#8fc1a9;color-scheme:dark}
-body{margin:0 auto;max-width:320px;padding:16px;background:var(--bg);color:var(--text);font:17px/1.5 system-ui,sans-serif;text-align:center}
-h1{font-size:22px;letter-spacing:.25em;text-transform:uppercase;font-weight:600}
-button{box-sizing:border-box;width:100%;font:inherit;font-weight:600;padding:12px;margin:6px 0;border:0;border-radius:10px;background:var(--accent);color:var(--bg)}
-.lock{max-width:230px;margin:10px auto;padding:12px;background:var(--panel);border-radius:16px}
-.display{font:34px/1.6 ui-monospace,monospace;letter-spacing:.35em;padding-left:.35em;background:var(--bg);color:var(--accent);border-radius:8px}
-.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.keys button{margin:0;padding:10px 0;background:var(--key);color:var(--text);font-size:20px}
-.sheet{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;padding:8px 0;background:var(--panel);border-radius:12px;font-family:ui-monospace,monospace}
+:root{--bg:#15171b;--case:#242830;--key:#313641;--screen:#0f1a17;--text:#d7dae0;--dim:#8b919c;--accent:#8fc1a9;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:14px;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif;text-align:center}
+main{width:100%;max-width:330px;background:var(--case);border:1px solid var(--key);border-radius:32px;padding:18px}
+header{background:var(--screen);border-radius:16px;padding:14px;color:var(--accent);font-family:ui-monospace,monospace}
+h1{margin:0;font-size:22px;letter-spacing:.3em;padding-left:.3em}
+header div{font-size:13px;color:var(--dim)}
+button{width:100%;font:inherit;font-weight:600;padding:15px;margin:5px 0;border:0;border-radius:14px;background:var(--key);color:var(--text);cursor:pointer}
+button.go{background:var(--accent);color:var(--screen)}
+button.quiet{background:none;color:var(--dim);padding:8px}
+button:focus-visible{outline:2px solid var(--accent)}
+.display{font:34px/1.7 ui-monospace,monospace;letter-spacing:.4em;padding-left:.4em;background:var(--screen);color:var(--accent);border-radius:14px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.keys button{margin:0;padding:12px 0;font-size:20px}
+.sheet{display:grid;grid-template-columns:1fr 1fr;margin-top:10px;padding:8px 0;background:var(--screen);border-radius:14px;font-family:ui-monospace,monospace}
 .sheet div+div{border-left:1px solid var(--key)}
 .sheet p{margin:2px 0}
 .sheet b{color:var(--accent)}
 </style>
 </head>
 <body>
-<h1>Lock Pick</h1>
-<div id="app">Loading…</div>
+<main>
+<header><h1>LOCK PICK</h1><div>● ● ● ●</div></header>
+<div id="app"></div>
+</main>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
 <script>
@@ -72,6 +80,8 @@ function screen(text, fields = [], extra = '') {
     }
     const b = document.createElement('button');
     b.textContent = label;
+    b.type = 'button';
+    b.className = ['Back', 'Leave game'].includes(label) ? 'quiet' : (label === 'New Game' || hasInput || label === 'Play again') ? 'go' : '';
     b.onclick = () => fn(input && input.value);
     app.append(b);
   }
@@ -79,16 +89,47 @@ function screen(text, fields = [], extra = '') {
 }
 
 function home() {
-  screen('Start a game, or join with your friend’s code.', [
-    ['Play anyone online', match],
-    ['Join game', join, true],
-    ['Create new game', create]
+  screen('Crack their code before they crack yours.', [
+    ['New Game', online(create)],
+    ['Join Game', online(joinScreen)],
+    ['Find a Rival', online(match)],
+    ['Beat the Machine', solo]
   ]);
+}
+
+const online = fn => () => db ? fn() : alert('Online play isn’t available right now.');
+
+function joinScreen() {
+  screen('Enter your friend’s game code.', [['Join', join, true], ['Back', home]]);
+}
+
+// Play against the computer, all on this phone
+function solo() {
+  let pool = Array.from({ length: 10000 }, (_, i) => String(i).padStart(4, '0'));
+  const random = () => pool[Math.floor(Math.random() * pool.length)];
+  const theirs = random(), moves = [];
+  me = 0;
+  screen('Pick your secret code.', [['Lock it in', mine => {
+    if (!valid(mine)) return alert('Enter 4 digits.');
+    const turn = () => screen('Your guess. Your code is ' + mine + '.', [['Guess', g => {
+      if (!valid(g)) return alert('Enter 4 digits.');
+      const s = score(g, theirs);
+      moves.push({ g, s });
+      if (s === 4) return end('You cracked it!');
+      const c = random(), r = score(c, mine);
+      moves.push({ g: c, s: r });
+      if (r === 4) return end('The machine wins. Its code was ' + theirs + '.');
+      pool = pool.filter(n => score(c, n) === r);
+      turn();
+    }, true], ['Leave game', home]], sheet(moves, 'Machine'));
+    const end = text => screen(text, [['Play again', solo], ['Back', home]], sheet(moves, 'Machine'));
+    turn();
+  }, true], ['Back', home]]);
 }
 
 // Pair with whoever is waiting, or become the one waiting
 function match() {
-  screen('Looking for an opponent…');
+  screen('Looking for a rival…');
   const code = String(Math.floor(1000 + Math.random() * 9000));
   const queue = db.ref('waiting');
   let other;
@@ -140,8 +181,8 @@ function leave() {
   ref.off(); localStorage.removeItem('duel'); saved = null; home();
 }
 
-function sheet(moves) {
-  return '<div class="sheet">' + [0,1].map(p => '<div><b>' + (p === me ? 'You' : 'Opponent') + '</b>' +
+function sheet(moves, other = 'Rival') {
+  return '<div class="sheet">' + [0,1].map(p => '<div><b>' + (p === me ? 'You' : other) + '</b>' +
     moves.filter((m, i) => i % 2 === p).map(m =>
       '<p>' + (valid(m.g) ? m.g : '?') + (m.s === undefined ? '' : ' (' + Number(m.s) + ')') + '</p>'
     ).join('') + '</div>').join('') + '</div>';
@@ -183,11 +224,11 @@ function render() {
         render();
       }, true], quit]);
   } else if (!ready[0] || !ready[1]) {
-    screen(saved.random && !game.joined ? 'Looking for an opponent… Keep this page open.' : 'Game code ' + saved.code + '. Waiting for your opponent…', [quit]);
+    screen(saved.random && !game.joined ? 'Looking for a rival… Keep this page open.' : 'Game code ' + saved.code + '. Waiting for your rival…', [quit]);
   } else if (won) {
-    const winner = (n - 1) % 2 === me ? 'You win!' : 'Your opponent wins.';
+    const winner = (n - 1) % 2 === me ? 'You win!' : 'Your rival wins.';
     const theirs = valid(reveal[1 - me]) ? ' Their number was ' + reveal[1 - me] + '.' : '';
-    screen(winner + theirs, [['New game', leave]], sheet(moves));
+    screen(winner + theirs, [['Play again', leave]], sheet(moves));
   } else if (n % 2 === me && (!last || last.s !== undefined)) {
     screen('Your turn. Your number is ' + saved.secret + '.', [
       ['Guess', v => {
@@ -195,17 +236,15 @@ function render() {
         ref.child('moves/' + n).set({ g: v }).catch(fail);
       }, true], quit], sheet(moves));
   } else {
-    screen('Waiting for your opponent…', [quit], sheet(moves));
+    screen('Waiting for your rival…', [quit], sheet(moves));
   }
 }
 
 try {
   firebase.initializeApp(firebaseConfig);
   db = firebase.database();
-  saved ? listen() : home();
-} catch (e) {
-  app.textContent = 'Setup needed: paste your Firebase config into index.html.';
-}
+} catch (e) {}
+db && saved ? listen() : home();
 </script>
 </body>
 </html>
