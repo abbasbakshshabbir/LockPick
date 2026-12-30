@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lock Pick</title>
+<style>
+:root{--bg:#1c1f24;--panel:#262a31;--key:#323741;--text:#d7dae0;--accent:#8fc1a9;color-scheme:dark}
+body{margin:0 auto;max-width:320px;padding:16px;background:var(--bg);color:var(--text);font:17px/1.5 system-ui,sans-serif;text-align:center}
+h1{font-size:22px;letter-spacing:.25em;text-transform:uppercase;font-weight:600}
+button{box-sizing:border-box;width:100%;font:inherit;font-weight:600;padding:12px;margin:6px 0;border:0;border-radius:10px;background:var(--accent);color:var(--bg)}
+.lock{max-width:230px;margin:10px auto;padding:12px;background:var(--panel);border-radius:16px}
+.display{font:34px/1.6 ui-monospace,monospace;letter-spacing:.35em;padding-left:.35em;background:var(--bg);color:var(--accent);border-radius:8px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.keys button{margin:0;padding:10px 0;background:var(--key);color:var(--text);font-size:20px}
+.sheet{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;padding:8px 0;background:var(--panel);border-radius:12px;font-family:ui-monospace,monospace}
+.sheet div+div{border-left:1px solid var(--key)}
+.sheet p{margin:2px 0}
+.sheet b{color:var(--accent)}
+</style>
+</head>
+<body>
+<h1>Lock Pick</h1>
+<div id="app">Loading…</div>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCYKkg1qzgh5ivTlS2ZWHxVqkyhem7soo8",
+  authDomain: "lock-pick-9b404.firebaseapp.com",
+  databaseURL: "https://lock-pick-9b404-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "lock-pick-9b404",
+  appId: "1:782178515832:web:06f4e16a4987f3c191268d"
+};
+
+const app = document.getElementById('app');
+let db, ref, me, game, shown, searching;
+let saved = JSON.parse(localStorage.getItem('duel') || 'null');
+const save = () => localStorage.setItem('duel', JSON.stringify(saved));
+const score = (a, b) => [0,1,2,3].filter(i => a[i] === b[i]).length;
+const valid = v => /^\d{4}$/.test(v);
+const fail = e => alert('Connection problem: ' + e.message);
+
+// Digital keypad lock
+function lock() {
+  const el = document.createElement('div');
+  el.className = 'lock';
+  el.innerHTML = '<div class="display" aria-live="polite">––––</div><div class="keys"></div>';
+  let code = '';
+  for (const k of ['1','2','3','4','5','6','7','8','9','C','0','⌫']) {
+    const b = document.createElement('button');
+    b.textContent = k;
+    b.onclick = () => {
+      if (k === 'C') code = '';
+      else if (k === '⌫') code = code.slice(0, -1);
+      else if (code.length < 4) code += k;
+      el.firstChild.textContent = code.padEnd(4, '–');
+    };
+    el.lastChild.append(b);
+  }
+  return { el, get value() { return code; } };
+}
+
+function screen(text, fields = [], extra = '') {
+  app.innerHTML = '<p></p>';
+  app.firstChild.textContent = text;
+  for (const [label, fn, hasInput] of fields) {
+    let input;
+    if (hasInput) {
+      input = lock();
+      app.append(input.el);
+    }
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = () => fn(input && input.value);
+    app.append(b);
+  }
+  app.insertAdjacentHTML('beforeend', extra);
+}
+
+function home() {
+  screen('Start a game, or join with your friend’s code.', [
+    ['Play anyone online', match],
+    ['Join game', join, true],
+    ['Create new game', create]
+  ]);
+}
+
+// Pair with whoever is waiting, or become the one waiting
+function match() {
+  screen('Looking for an opponent…');
+  const code = String(Math.floor(1000 + Math.random() * 9000));
+  const queue = db.ref('waiting');
+  let other;
+  db.ref('games/' + code).set({ joined: false })
+    .then(() => queue.transaction(w => { other = w; return w ? null : code; }))
+    .then(() => {
+      if (other) {
+        db.ref('games/' + code).remove();
+        return db.ref('games/' + other + '/joined').transaction(j => j ? undefined : true)
+          .then(t => t.committed ? enter(other, 1) : match());
+      }
+      queue.onDisconnect().remove();
+      searching = true;
+      saved = { code, me: 0, random: true }; save(); listen();
+    }).catch(fail);
+}
+
+function create() {
+  const code = String(Math.floor(1000 + Math.random() * 9000));
+  db.ref('games/' + code).set({ joined: false }).then(() => enter(code, 0)).catch(fail);
+}
+
+function join(code) {
+  if (!valid(code)) return alert('Enter the 4-digit game code.');
+  const r = db.ref('games/' + code);
+  r.get().then(s => {
+    if (!s.exists() || s.val().joined) return alert('No open game with that code.');
+    return r.child('joined').transaction(j => j ? undefined : true)
+      .then(t => t.committed ? enter(code, 1) : alert('That game is full.'));
+  }).catch(fail);
+}
+
+function enter(code, player) {
+  saved = { code, me: player }; save(); listen();
+}
+
+function listen() {
+  me = saved.me; shown = null;
+  ref = db.ref('games/' + saved.code);
+  ref.on('value', s => { game = s.val(); render(); }, fail);
+}
+
+function leave() {
+  if (searching) {
+    db.ref('waiting').onDisconnect().cancel();
+    db.ref('waiting').transaction(w => w === saved.code ? null : w);
+    searching = false;
+  }
+  ref.off(); localStorage.removeItem('duel'); saved = null; home();
+}
+
+function sheet(moves) {
+  return '<div class="sheet">' + [0,1].map(p => '<div><b>' + (p === me ? 'You' : 'Opponent') + '</b>' +
+    moves.filter((m, i) => i % 2 === p).map(m =>
+      '<p>' + (valid(m.g) ? m.g : '?') + (m.s === undefined ? '' : ' (' + Number(m.s) + ')') + '</p>'
+    ).join('') + '</div>').join('') + '</div>';
+}
+
+function render() {
+  if (!game) return leave();
+  if (game.joined && searching) {
+    db.ref('waiting').onDisconnect().cancel(); searching = false;
+  }
+  // A random game nobody joined is dropped after a page reload
+  if (saved.random && me === 0 && !game.joined && !searching) return leave();
+  const moves = Object.values(game.moves || {});
+  const ready = game.ready || {};
+  const n = moves.length, last = moves[n - 1];
+
+  // Your phone scores your friend's guess against your secret
+  if (last && last.s === undefined && (n - 1) % 2 !== me) {
+    ref.child('moves/' + (n - 1) + '/s').set(score(last.g, saved.secret)).catch(fail);
+    return;
+  }
+  const won = last && last.s === 4;
+  const reveal = game.reveal || {};
+  if (won && !reveal[me]) ref.child('reveal/' + me).set(saved.secret).catch(fail);
+
+  const key = JSON.stringify([game, saved.secret]);
+  if (key === shown) return;
+  // Don't clear the secret box while you're typing
+  if (!saved.secret && shown) return;
+  shown = key;
+
+  const quit = ['Leave game', leave];
+  if (!saved.secret) {
+    screen('Game code ' + saved.code + '. Pick your secret number. You can’t change it.', [
+      ['Lock it in', v => {
+        if (!valid(v)) return alert('Enter 4 digits.');
+        saved.secret = v; save();
+        ref.child('ready/' + me).set(true).catch(fail);
+        render();
+      }, true], quit]);
+  } else if (!ready[0] || !ready[1]) {
+    screen(saved.random && !game.joined ? 'Looking for an opponent… Keep this page open.' : 'Game code ' + saved.code + '. Waiting for your opponent…', [quit]);
+  } else if (won) {
+    const winner = (n - 1) % 2 === me ? 'You win!' : 'Your opponent wins.';
+    const theirs = valid(reveal[1 - me]) ? ' Their number was ' + reveal[1 - me] + '.' : '';
+    screen(winner + theirs, [['New game', leave]], sheet(moves));
+  } else if (n % 2 === me && (!last || last.s !== undefined)) {
+    screen('Your turn. Your number is ' + saved.secret + '.', [
+      ['Guess', v => {
+        if (!valid(v)) return alert('Enter 4 digits.');
+        ref.child('moves/' + n).set({ g: v }).catch(fail);
+      }, true], quit], sheet(moves));
+  } else {
+    screen('Waiting for your opponent…', [quit], sheet(moves));
+  }
+}
+
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+  saved ? listen() : home();
+} catch (e) {
+  app.textContent = 'Setup needed: paste your Firebase config into index.html.';
+}
+</script>
+</body>
+</html>
