@@ -177,6 +177,10 @@ body:not(.classic) #app[data-view=home]>button:nth-of-type(5){--i:url("data:imag
 body:not(.classic) main.play h1{font-size:18px}
 body:not(.classic) main.play{box-shadow:5px 6px 0 var(--edge)}
 body:not(.classic) .play .keys button{box-shadow:3px 3px 0 var(--edge)}
+.hud[role=button]{cursor:pointer}
+.hud[role=button]:active{transform:translate(2px,2px)}
+.hud .more{justify-content:center;margin-top:8px;font-size:13px;color:var(--accent)}
+body:not(.classic) .hud[role=button]{box-shadow:4px 4px 0 var(--edge)}
 </style>
 </head>
 <body>
@@ -502,6 +506,20 @@ function settings() {
   addReset(settings);
 }
 
+function progress() {
+  const i = ranks.filter(r => stats.coins >= r[0]).length - 1, next = ranks[i + 1];
+  const goal = next ? '<b>' + (next[0] - stats.coins) + ' coins</b> to reach <b>' + next[1] + '</b>' : 'You’ve reached the top rank.';
+  const list = ranks.map((r, k) => '<p' + (k === i ? ' class="gold"' : '') + '><span>' + (k === i ? '▶ ' : k < i ? '✓ ' : '') + r[1] + '</span><span>' + r[0] + ' coins</span></p>').join('');
+  const earn = [['Easy win', 10], ['Medium win', 20], ['Hard win', 40], ['Expert win', 80], ['Daily Code', 50], ['Streak bonus', 'up to 25']]
+    .map(e => '<p><span>' + e[0] + '</span><span>+' + e[1] + '</span></p>').join('');
+  screen('Your Progress', [
+    ['Play to earn more', named(() => level(solo))],
+    ['Back', home]
+  ], hud() + '<p>' + goal + '</p><div class="log">' + list + '</div><div class="log">' + earn + '</div>');
+  const first = app.querySelector && app.querySelector('button');
+  if (first) first.className = 'go';
+}
+
 function home() {
   screen('A mind game, not a mindless scroll.', [
     ['New Game', named(online(() => level(create)))],
@@ -514,6 +532,13 @@ function home() {
   ]);
   app.setAttribute('data-view', 'home');
   app.firstChild.insertAdjacentHTML('afterend', hud());
+  const card = app.querySelector && app.querySelector('.hud');
+  if (card) {
+    card.setAttribute('role', 'button'); card.tabIndex = 0;
+    card.insertAdjacentHTML('beforeend', '<div class="more">Tap to see ranks and rewards ›</div>');
+    card.onclick = () => { sfx('key'); progress(); };
+    card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.onclick(); } };
+  }
   const d = new Date(), solved = stats.daily === d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
   const box = document.createElement('div');
   box.className = 'daily';
