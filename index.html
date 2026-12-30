@@ -77,6 +77,8 @@ body.classic{--bg:#15171b;--case:#242830;--key:#313641;--edge:transparent;--scre
 .loot{position:fixed;bottom:-30px;font-size:26px;animation:steal 1.8s ease-in infinite}
 @keyframes sneak{from{transform:translateX(-100vw) rotate(-40deg)}}
 @keyframes steal{to{transform:translateY(-105vh) rotate(360deg);opacity:0}}
+body,footer{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+input{-webkit-user-select:text;user-select:text}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d0f1f">
@@ -206,7 +208,10 @@ function record(won, rival, guesses) {
 function scoreCard() {
   const rows = stats.log.map(g => '<p><span>' + (g.won ? '🏆' : '✖') + ' ' + clean(g.rival) + '</span><span>' + clean(g.level) + ' · ' + Number(g.guesses) + ' tries</span></p>').join('');
   screen('Won ' + stats.wins + ' · Lost ' + stats.losses + ' · Best streak ' + stats.best, [['Back', home]],
-    hud() + '<div class="log">' + (rows || '<p>No games yet.</p>') + '</div>');
+    hud() + '<div class="log">' + ranks.map((r, i) => {
+      const mine = stats.coins >= r[0] && !(ranks[i + 1] && stats.coins >= ranks[i + 1][0]);
+      return '<p' + (mine ? ' class="gold"' : '') + '><span>' + (mine ? '▶ ' : '') + r[1] + '</span><span>' + r[0] + ' coins</span></p>';
+    }).join('') + '</div><div class="log">' + (rows || '<p>No games yet.</p>') + '</div>');
 }
 
 function setLook(classic) {
