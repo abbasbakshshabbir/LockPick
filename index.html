@@ -141,7 +141,7 @@ body.classic::before{display:none}
 .daily button{background:#ffd166;color:#241a00;box-shadow:none}
 </style>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2b2640">
+<meta name="theme-color" content="#180f3d">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -181,6 +181,84 @@ body:not(.classic) .play .keys button{box-shadow:3px 3px 0 var(--edge)}
 .hud[role=button]:active{transform:translate(2px,2px)}
 .hud .more{justify-content:center;margin-top:8px;font-size:13px;color:var(--accent)}
 body:not(.classic) .hud[role=button]{box-shadow:4px 4px 0 var(--edge)}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.note{display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 2px;background:#f6ecd9;color:#14111f;font:700 16px Kalam,"Comic Sans MS",cursive;letter-spacing:.04em;border-radius:3px 9px 4px 11px;box-shadow:2px 3px 0 #14111f;transform:rotate(-1.5deg)}
+.note:nth-child(even){transform:rotate(1.8deg)}
+.note em{font-style:normal;min-width:20px;line-height:18px;border:2px solid #d9432f;color:#d9432f;border-radius:55% 45% 60% 40%}
+.notes .note:first-child{animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
+.sheet{display:block}
+.play .sheet button.peek{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0;padding:7px 10px;font-size:14px}
+.peek .note{margin-right:auto}
+.hints{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.play .hints button{margin:0;padding:7px;font-size:13px}
+.hints p{grid-column:1/-1;margin:0;font-weight:700;color:var(--hot)}
+.pop-up{position:fixed;inset:0;z-index:8;overflow:auto;padding:24px;background:#1d1930f5;color:#f6ecd9;text-align:center}
+.pop-up>*{max-width:360px;margin-left:auto;margin-right:auto;animation:rise .25s}
+.pop-up article{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.pop-up section{display:flex;flex-direction:column;gap:9px}
+.pop-up button{display:block;width:100%}
+body main.play{max-width:440px}
+body main h1{display:inline-block;animation:bob 4s ease-in-out infinite}
+body:not(.classic) main{border-radius:22px 16px 24px 14px}
+body:not(.classic) button:not(.quiet){border-radius:14px 10px 16px 9px}
+body:not(.classic) button.go:hover{animation:wiggle .4s}
+body .keys button{animation:drop .35s backwards}
+.keys button:nth-child(3n+2){animation-delay:.05s}.keys button:nth-child(3n){animation-delay:.1s}
+@keyframes stamp{from{transform:scale(2) rotate(-14deg);opacity:0}}
+@keyframes bob{50%{transform:translateY(-2px) rotate(-1deg)}}
+@keyframes wiggle{25%{rotate:-1.5deg}75%{rotate:1.5deg}}
+@keyframes drop{from{opacity:0;transform:translateY(-10px) scale(.9)}}
+.notes{display:flex;flex-direction:column;gap:0;margin-top:10px;padding:2px 14px;background:#f6ecd9;border-radius:5px 12px 6px 14px;box-shadow:3px 4px 0 #14111f}
+.notes:empty{display:none}
+.note em{border:0;border-radius:0;line-height:inherit;color:#146b4a}
+.notes .note,.notes .note:nth-child(even){justify-content:space-between;padding:3px 0;border-radius:0;box-shadow:none;transform:none;border-bottom:1px solid #cbbf9f;font-size:18px;letter-spacing:.2em}
+.notes .note:last-child{border-bottom:0}
+.notes .note em{letter-spacing:0;font-size:15px}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+body{padding:8px 10px 56px;min-height:100vh;min-height:100dvh}
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;text-align:center}
+.sheet.solo{grid-template-columns:1fr}
+.sheet .col b{display:block;font-size:13px;padding-bottom:3px}
+.sheet .rows{display:grid;grid-template-columns:1fr;column-gap:6px;max-height:none;overflow:visible}
+.sheet .rows.s2{grid-template-columns:1fr 1fr}
+.sheet.solo .rows{grid-template-columns:1fr 1fr}
+.sheet .rows.s3{grid-template-columns:1fr 1fr 1fr}
+.sheet .rows p{display:flex;justify-content:center;gap:6px;margin:0;padding:2px 0;font-size:15px;line-height:1.25;letter-spacing:.08em;animation:none}
+.sheet .rows.s2 p{font-size:12px;gap:3px;letter-spacing:0}
+.sheet .rows.s3 p{font-size:10px;gap:2px;letter-spacing:0;padding:1px 0}
+.sheet .rows p:first-child{animation:slide .4s}
+.sheet em{all:unset;font-weight:700;opacity:.45}
+.sheet em.hit{opacity:1;color:var(--accent)}
+body:not(.classic){--bg:#180f3d;--case:#2c1d63;--key:#fff4dc;--edge:#0c0724;--screen:#160e38;--text:#fff4dc;--dim:#c3b6f5;--accent:#3dffb5;--hot:#ffcc33;background:linear-gradient(#180f3d 35%,#4a1d7a 70%,#ff4f8b)}
+body:not(.classic)::after{content:"";position:fixed;left:-50%;right:-50%;bottom:0;height:38vh;z-index:-1;pointer-events:none;background:linear-gradient(#3dffb566 2px,transparent 2px) 0 0/40px 40px,linear-gradient(90deg,#3dffb566 2px,transparent 2px) 0 0/40px 40px;transform:perspective(220px) rotateX(55deg);transform-origin:bottom;animation:road 1.6s linear infinite}
+body:not(.classic) main{background:var(--case);border:3px solid var(--edge);outline:3px solid #ff4f8b;box-shadow:0 0 28px #ff4f8b99,0 10px 0 var(--edge)}
+body:not(.classic) header{background:linear-gradient(100deg,#ff4f8b,#ff8a3d);border:3px solid var(--edge);transform:rotate(-1.5deg);box-shadow:0 5px 0 var(--edge)}
+body:not(.classic) main h1{font:400 30px Bungee,Impact,sans-serif;color:#fff;text-shadow:3px 3px 0 var(--edge),0 0 16px #ffcc33}
+body:not(.classic) main.play h1{font-size:18px}
+body:not(.classic) .keys button:nth-child(-n+3){background:#7ee8ff}
+body:not(.classic) .keys button:nth-child(n+4):nth-child(-n+6){background:#c9a7ff}
+body:not(.classic) .keys button:nth-child(n+7):nth-child(-n+9){background:#ff9fc4}
+body:not(.classic) button.go:not(.quiet){background:linear-gradient(#3dffb5,#18d98f);animation:glow 1.8s ease-in-out infinite}
+body:not(.classic) #app[data-view=home]>button:nth-of-type(2){background:#7ee8ff}
+body:not(.classic) #app[data-view=home]>button:nth-of-type(3){background:#ff9fc4}
+body:not(.classic) #app[data-view=home]>button:nth-of-type(4){background:#c9a7ff}
+body:not(.classic) #app[data-view=home]>button:nth-of-type(5){background:var(--hot)}
+body:not(.classic) .sheet .col{border:3px solid var(--edge);border-radius:14px;background:var(--screen)}
+body:not(.classic) .sheet .col:first-child{box-shadow:0 0 0 2px var(--accent)}
+body:not(.classic) .sheet .col+.col{box-shadow:0 0 0 2px #ff4f8b}
+body:not(.classic) .sheet .col:first-child b{color:var(--accent)}
+body:not(.classic) .sheet .col+.col b{color:#ff8ab4}
+body:not(.classic) .sheet em.hit{color:var(--hot);text-shadow:0 0 8px var(--hot)}
+body:not(.classic) .timer span{background:linear-gradient(90deg,#3dffb5,#ffcc33);opacity:.6}
+body:not(.classic) .timer.low span{background:#ff4f8b}
+body:not(.classic) .timer.low{animation:shake .4s infinite}
+body:not(.classic) .bar span{background:linear-gradient(90deg,#ffcc33,#ff4f8b)}
+@keyframes road{to{background-position:0 40px,0 0}}
+@keyframes glow{50%{filter:brightness(1.18)}}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 </style>
 </head>
 <body>
@@ -243,6 +321,7 @@ function screen(text, fields = [], extra = '', onTimeout) {
   app.innerHTML = '<p></p>';
   app.setAttribute('data-view', '');
   effects(text);
+  setTimeout(fit, 0);
   if (app.parentNode) app.parentNode.className = fields.some(f => f[0] === 'Guess') ? 'play' : '';
   app.firstChild.textContent = text;
   if (onTimeout) countdown(onTimeout);
@@ -411,11 +490,12 @@ function howTo() {
     '<p>4. First to get every digit wins coins.</p>' +
     '<p><b class="gold">The game screen</b></p>' +
     '<p>⌨️ Tap the keys to enter your guess, then press Guess. ⌫ deletes one digit, C clears all.</p>' +
-    '<p>📋 Below are your guesses and your rival’s, newest first.</p>' +
+    '<p>📋 Both players’ guesses show below, newest first.</p>' +
     '<p>🟢 The ringed number is how many digits are right. It doesn’t show which ones.</p>' +
     '<p>⏳ If you see “Waiting”, it’s your rival’s turn.</p>' +
     '<p>⏱ Online and against the machine, you have 30 seconds a turn or it’s skipped.</p>' +
     '<p>📅 Daily Code: one new code a day, worth 50 coins.</p>' +
+    '<p>💡 Against the machine and in Daily Code, coins buy hints.</p>' +
     '<p>🚪 Leave game takes you home.</p></div>');
 }
 
@@ -483,9 +563,9 @@ function daily() {
   N = 4;
   let h = 0;
   for (const c of 'lockpick' + today) h = (h * 31 + c.charCodeAt(0)) % 1000003;
-  const code = String(h % 10000).padStart(4, '0'), tries = [];
-  const list = () => '<div class="log">' + (tries.map(t => '<p><span>' + t.g + '</span><span>' + t.s + ' right</span></p>').join('') || '<p>No guesses yet.</p>') + '</div>';
-  const turn = () => screen('Daily code: 4 digits, no time limit.', [['Guess', g => {
+  const code = String(h % 10000).padStart(4, '0'), tries = [], got = { places: [], out: [] };
+  const list = () => notes(tries.slice().reverse());
+  const turn = () => { screen('Daily code: 4 digits, no time limit.', [['Guess', g => {
     if (!valid(g)) return alert('Enter 4 digits.');
     const s = score(g, code);
     tries.unshift({ g, s });
@@ -493,6 +573,8 @@ function daily() {
     stats.daily = today; stats.coins += 50; saveStats();
     screen('Daily code cracked in ' + tries.length + '!', [['Home', home]], '<div class="reward gold">+50 coins</div>' + list());
   }, true], ['Back', home]], list());
+    addHints(code, got);
+  };
   turn();
 }
 
@@ -570,14 +652,16 @@ function joinScreen() {
 function solo() {
   let pool = Array.from({ length: 10 ** N }, (_, i) => String(i).padStart(N, '0'));
   const random = () => pool[Math.floor(Math.random() * pool.length)];
-  const theirs = random(), moves = [];
+  const theirs = random(), moves = [], got = { places: [], out: [] };
   me = 0;
   screen('Pick your secret code.', [['Lock it in', mine => {
     if (!valid(mine)) return alert('Enter ' + N + ' digits.');
-    const turn = () => screen('Your guess. Your code is ' + mine + '.', [['Guess', g => {
+    const turn = () => { screen('Your guess. Your code is ' + mine + '.', [['Guess', g => {
       if (!valid(g)) return alert('Enter ' + N + ' digits.');
       play(g);
     }, true], ['Leave game', home]], sheet(moves, 'Machine'), () => play('-'));
+      addHints(theirs, got);
+    };
     const play = g => {
       const s = score(g, theirs);
       moves.push({ g, s });
@@ -662,13 +746,66 @@ function leave() {
   ref.off(); localStorage.removeItem('duel'); saved = null; home();
 }
 
+// Every guess stays visible: rows shrink and split into more columns as the game goes on
+const code = m => valid(m.g) ? m.g : m.g === '-' ? '⏱' : '?';
+const row = m => '<p><span>' + code(m) + '</span><em class="' + (Number(m.s) ? 'hit' : '') + '">' + (m.s === undefined ? '…' : Number(m.s)) + '</em></p>';
+const list = (moves, cols) => {
+  const size = moves.length > cols * 16 ? 3 : moves.length > cols * 8 ? 2 : 1;
+  return '<div class="rows s' + size + '">' + moves.slice().reverse().map(row).join('') + '</div>';
+};
+const notes = tries => '<div class="sheet solo"><div class="col">' + list(tries.slice().reverse(), 2) + '</div></div>';
+
 function sheet(moves, other = 'Rival') {
-  const badge = v => v === undefined ? '<em>…</em>' :
-    '<em class="' + (Number(v) ? 'hit' : '') + '" style="--p:' + (Number(v) || 0) / N * 360 + 'deg" aria-label="' + Number(v) + ' right"><s>' + Number(v) + '</s></em>';
-  return '<div class="sheet">' + [0,1].map(p => '<div class="col"><b>' + (p === me ? myName || 'You' : other) + '</b><div class="rows">' +
-    moves.filter((m, i) => i % 2 === p).reverse().map(m =>
-      '<p><span>' + (valid(m.g) ? m.g : m.g === '-' ? '⏱' : '?') + '</span>' + badge(m.s) + '</p>'
-    ).join('') + '</div></div>').join('') + '</div>';
+  return '<div class="sheet">' + [0, 1].map(p => '<div class="col"><b>' + (p === me ? myName || 'You' : other) + '</b>' +
+    list(moves.filter((m, i) => i % 2 === p), 1) + '</div>').join('') + '</div>';
+}
+
+// Shrinks the whole screen to fit, so the page never needs scrolling
+function fit() {
+  const box = app.parentNode;
+  if (!box || !box.style || !window.innerHeight) return;
+  box.style.zoom = 1;
+  box.style.zoom = Math.max(.55, Math.min(1, (window.innerHeight - 68) / box.offsetHeight));
+}
+if (window.addEventListener) window.addEventListener('resize', fit);
+
+function popUp(title, body) {
+  const el = document.createElement('div');
+  el.className = 'pop-up';
+  el.innerHTML = '<div><h2>' + title + '</h2>' + body + '</div>';
+  const b = document.createElement('button');
+  b.textContent = 'Close'; b.className = 'go';
+  b.onclick = () => el.remove();
+  el.append(b);
+  document.body.append(el);
+}
+
+// Hints, paid for with coins (machine and daily games)
+function addHints(secret, got) {
+  const bar = document.createElement('div'), info = document.createElement('p');
+  bar.className = 'hints';
+  const show = () => {
+    const found = [...secret].map((d, i) => got.places.includes(i) ? d : '•').join(' ');
+    info.textContent = (got.places.length ? 'Code: ' + found : '') + (got.out.length ? '  Not in it: ' + got.out.join(', ') : '');
+  };
+  const offer = (label, cost, options, use) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label + ' · ' + cost;
+    b.onclick = () => {
+      const left = options();
+      if (!left.length) return alert('No more hints of this kind.');
+      if (stats.coins < cost) return popUp('Not enough coins', '<p>You have ' + Number(stats.coins) + '. Win games or solve the Daily Code to earn more.</p>');
+      stats.coins -= cost; saveStats(); sfx('turn');
+      use(left[Math.floor(Math.random() * left.length)]); show();
+    };
+    bar.append(b);
+  };
+  offer('Reveal a digit', 30, () => [...secret].map((d, i) => i).filter(i => !got.places.includes(i)), i => got.places.push(i));
+  offer('Rule one out', 15, () => [...'0123456789'].filter(d => !secret.includes(d) && !got.out.includes(d)), d => got.out.push(d));
+  show();
+  bar.append(info);
+  const before = app.querySelector && app.querySelector('.sheet, .notes');
+  if (before) app.insertBefore(bar, before); else app.append(bar);
 }
 
 // Falling confetti for a win
